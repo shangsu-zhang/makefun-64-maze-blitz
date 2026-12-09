@@ -36,21 +36,26 @@ def solve_batch(data: bytes) -> list:
         pos += 2
 
         # Flat grid with a padded wall border: width W = cols + 2.
+        # The start cell is located while copying the rows in, which saves
+        # a separate full-grid scan for it afterwards.
         width = cols_n + 2
         grid = bytearray(b"#") * (width * (rows_n + 2))
         offset = width + 1  # first interior cell (row 0, col 0)
+        start = -1
         for _r in range(rows_n):
             row = tokens[pos]
             pos += 1
             grid[offset:offset + cols_n] = row
+            if start < 0:
+                si = row.find(b"S")
+                if si >= 0:
+                    start = offset + si
             offset += width
-
-        start = grid.find(START)
-        target = grid.find(END)
 
         # Level-by-level BFS; grid cells are flipped to WALL when enqueued.
         grid[start] = WALL
         queue = [start]
+        q_append = queue.append
         head = 0
         dist = 0
         found = -1
@@ -67,7 +72,7 @@ def solve_batch(data: bytes) -> list:
                     break
                 if v != WALL:
                     grid[nb] = WALL
-                    queue.append(nb)
+                    q_append(nb)
                 nb = cell + 1
                 v = grid[nb]
                 if v == END:
@@ -75,7 +80,7 @@ def solve_batch(data: bytes) -> list:
                     break
                 if v != WALL:
                     grid[nb] = WALL
-                    queue.append(nb)
+                    q_append(nb)
                 nb = cell - width
                 v = grid[nb]
                 if v == END:
@@ -83,7 +88,7 @@ def solve_batch(data: bytes) -> list:
                     break
                 if v != WALL:
                     grid[nb] = WALL
-                    queue.append(nb)
+                    q_append(nb)
                 nb = cell + width
                 v = grid[nb]
                 if v == END:
@@ -91,7 +96,7 @@ def solve_batch(data: bytes) -> list:
                     break
                 if v != WALL:
                     grid[nb] = WALL
-                    queue.append(nb)
+                    q_append(nb)
             if found >= 0:
                 break
             head = level_end
