@@ -8,9 +8,12 @@ A fast exact shortest-path solver for batches of grid mazes, written in Python
 (standard library only). For each maze it prints the minimum number of
 4-directional steps from 'S' to 'E', or -1 when 'E' is unreachable. It reads
 the batch from `/input/<id>.in` and writes one answer per line to
-`/output/<id>.out`. The solver builds a flat grid padded with a wall border
-(so neighbour lookups need no bounds checks) and runs a level-by-level BFS,
-marking cells visited in place.
+`/output/<id>.out`. Per maze it picks by size and open-cell fraction:
+bidirectional bitboard BFS (one big integer per grid, a whole layer per
+few C-level shifts) for open mazes, bidirectional per-cell BFS over a
+padded flat grid for dense ones, and single-source level BFS for
+corridors, with a hand-off from bitboard to per-cell search if a
+corridor runs long.
 
 ## Run it
 
